@@ -166,5 +166,10 @@ describe('MemsolusClient', () => {
       client = makeClient();
       expect(client.usage).toBeDefined();
     });
+
+    it('expõe resource accessProfile', () => {
+      client = makeClient();
+      expect(client.accessProfile).toBeDefined();
+    });
   });
 });

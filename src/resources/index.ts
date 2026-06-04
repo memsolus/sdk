@@ -21,3 +21,6 @@ export * from './entities/types.js';
 
 export { UsageResource } from './usage/index.js';
 export * from './usage/types.js';
+
+export { AccessProfileResource } from './access-profile/index.js';
+export * from './access-profile/types.js';

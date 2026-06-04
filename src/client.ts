@@ -7,6 +7,7 @@ import { KnowledgeResource } from '_resources/knowledge/index.js';
 import { MemoriesResource } from '_resources/memories/index.js';
 import { ProfilesResource } from '_resources/profiles/index.js';
 import { UsageResource } from '_resources/usage/index.js';
+import { AccessProfileResource } from '_resources/access-profile/index.js';
 import type { MemsolusClientConfig, RetryConfig } from '_types';
 
 const DEFAULT_BASE_URL = 'https://api.memsolus.com';
@@ -26,6 +27,7 @@ export class MemsolusClient {
   readonly categories: CategoriesResource;
   readonly entities: EntitiesResource;
   readonly usage: UsageResource;
+  readonly accessProfile: AccessProfileResource;
 
   constructor(config: MemsolusClientConfig) {
     const retry: RetryConfig = {
@@ -50,5 +52,6 @@ export class MemsolusClient {
     this.categories = new CategoriesResource(http);
     this.entities = new EntitiesResource(http);
     this.usage = new UsageResource(http);
+    this.accessProfile = new AccessProfileResource(http);
   }
 }
