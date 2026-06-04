@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tgz
+.env
+.env.local
+coverage/
+.vitest/
+bun.lock
+*.tsbuildinfo
+.bun-cache/
