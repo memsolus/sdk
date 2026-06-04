@@ -12,8 +12,8 @@ import {
   TimeoutError,
   UnauthorizedError,
   ValidationError,
-} from './errors.js';
-import type { RetryConfig } from './types.js';
+} from '_errors';
+import type { RetryConfig } from '_types';
 
 export interface HttpClientConfig {
   readonly baseUrl: string;

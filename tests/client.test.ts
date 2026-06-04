@@ -1,9 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { MemsolusClient } from '../src/client.js';
-import { HttpClient } from '../src/http.js';
+import { HttpClient } from '_http';
 
 // O HttpClient lança no construtor — mockamos para permitir que o MemsolusClient construa
-vi.mock('../src/http.js', () => {
+vi.mock('_http', () => {
   return {
     HttpClient: vi.fn().mockImplementation(() => ({
       get: vi.fn(),

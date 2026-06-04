@@ -4,7 +4,7 @@ import type {
   MemoryPriority,
   MemoryStatus,
   SearchMode,
-} from '../../types.js';
+} from '_types';
 
 export interface Memory {
   readonly id: string;

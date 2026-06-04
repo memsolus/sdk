@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { DashboardResource } from '../../src/resources/dashboard/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { DashboardSummary } from '../../src/resources/dashboard/types.js';
+import { DashboardResource } from '_resources/dashboard/index';
+import type { HttpClient } from '_http';
+import type { DashboardSummary } from '_resources/dashboard/types';
 
 const mockHttp = {
   get: vi.fn(),

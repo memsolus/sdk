@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { ProfilesResource } from '../../src/resources/profiles/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { MemoryProfile } from '../../src/resources/profiles/types.js';
+import { ProfilesResource } from '_resources/profiles/index';
+import type { HttpClient } from '_http';
+import type { MemoryProfile } from '_resources/profiles/types';
 
 const mockHttp = {
   get: vi.fn(),

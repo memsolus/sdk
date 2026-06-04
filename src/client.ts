@@ -1,13 +1,13 @@
-import { HttpClient } from './http.js';
-import { CategoriesResource } from './resources/categories/index.js';
-import { DashboardResource } from './resources/dashboard/index.js';
-import { EntitiesResource } from './resources/entities/index.js';
-import { GraphResource } from './resources/graph/index.js';
-import { KnowledgeResource } from './resources/knowledge/index.js';
-import { MemoriesResource } from './resources/memories/index.js';
-import { ProfilesResource } from './resources/profiles/index.js';
-import { UsageResource } from './resources/usage/index.js';
-import type { MemsolusClientConfig, RetryConfig } from './types.js';
+import { HttpClient } from '_http';
+import { CategoriesResource } from '_resources/categories/index.js';
+import { DashboardResource } from '_resources/dashboard/index.js';
+import { EntitiesResource } from '_resources/entities/index.js';
+import { GraphResource } from '_resources/graph/index.js';
+import { KnowledgeResource } from '_resources/knowledge/index.js';
+import { MemoriesResource } from '_resources/memories/index.js';
+import { ProfilesResource } from '_resources/profiles/index.js';
+import { UsageResource } from '_resources/usage/index.js';
+import type { MemsolusClientConfig, RetryConfig } from '_types';
 
 const DEFAULT_BASE_URL = 'https://api.memsolus.com';
 const DEFAULT_TIMEOUT = 30000;

@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { CategoriesResource } from '../../src/resources/categories/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { CategoriesListResult } from '../../src/resources/categories/types.js';
+import { CategoriesResource } from '_resources/categories/index';
+import type { HttpClient } from '_http';
+import type { CategoriesListResult } from '_resources/categories/types';
 
 const mockHttp = {
   get: vi.fn(),

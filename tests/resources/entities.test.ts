@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { EntitiesResource } from '../../src/resources/entities/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { EntityItem } from '../../src/resources/entities/types.js';
+import { EntitiesResource } from '_resources/entities/index';
+import type { HttpClient } from '_http';
+import type { EntityItem } from '_resources/entities/types';
 
 const mockHttp = {
   get: vi.fn(),

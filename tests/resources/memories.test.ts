@@ -1,15 +1,15 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { MemoriesResource } from '../../src/resources/memories/index.js';
+import { MemoriesResource } from '_resources/memories/index';
 import {
   FeedbackSignal,
   MemoryLayer,
   MemoryPriority,
   MemoryStatus,
   SearchMode,
-} from '../../src/types.js';
-import type { HttpClient } from '../../src/http.js';
-import type { Memory, MemoryEvent, SearchResult } from '../../src/resources/memories/types.js';
-import type { PaginatedResult } from '../../src/types.js';
+} from '_types';
+import type { HttpClient } from '_http';
+import type { Memory, MemoryEvent, SearchResult } from '_resources/memories/types';
+import type { PaginatedResult } from '_types';
 
 const mockHttp = {
   get: vi.fn(),

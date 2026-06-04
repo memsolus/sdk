@@ -1,8 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { KnowledgeResource } from '../../src/resources/knowledge/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { Knowledge, MergedKnowledge } from '../../src/resources/knowledge/types.js';
-import type { PaginatedResult } from '../../src/types.js';
+import { KnowledgeResource } from '_resources/knowledge/index';
+import type { HttpClient } from '_http';
+import type { Knowledge, MergedKnowledge } from '_resources/knowledge/types';
+import type { PaginatedResult } from '_types';
 
 const mockHttp = {
   get: vi.fn(),

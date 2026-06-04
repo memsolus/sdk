@@ -1,6 +1,6 @@
-import type { HttpClient } from '../../http.js';
-import type { PaginatedResult } from '../../types.js';
-import { SearchMode } from '../../types.js';
+import type { HttpClient } from '_http';
+import type { PaginatedResult } from '_types';
+import { SearchMode } from '_types';
 import type {
   CreateMemoryInput,
   FeedbackInput,

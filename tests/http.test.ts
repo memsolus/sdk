@@ -13,8 +13,8 @@ import {
   TimeoutError,
   UnauthorizedError,
   ValidationError,
-} from '../src/errors.js';
-import { HttpClient } from '../src/http.js';
+} from '_errors';
+import { HttpClient } from '_http';
 
 const BASE_CONFIG = {
   baseUrl: 'https://api.memsolus.com',

@@ -16,17 +16,17 @@ export {
   TimeoutError,
   UnauthorizedError,
   ValidationError,
-} from './errors.js';
+} from '_errors';
 
 // Resources + resource types
-export * from './resources/index.js';
+export * from '_resources/index.js';
 
 // SDK-level types (enums, pagination, config)
 export type {
   MemsolusClientConfig,
   PaginatedResult,
   RetryConfig,
-} from './types.js';
+} from '_types';
 
 export {
   EntityType,
@@ -35,4 +35,4 @@ export {
   MemoryPriority,
   MemoryStatus,
   SearchMode,
-} from './types.js';
+} from '_types';

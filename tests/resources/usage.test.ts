@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { UsageResource } from '../../src/resources/usage/index.js';
-import type { HttpClient } from '../../src/http.js';
-import type { Usage } from '../../src/resources/usage/types.js';
+import { UsageResource } from '_resources/usage/index';
+import type { HttpClient } from '_http';
+import type { Usage } from '_resources/usage/types';
 
 const mockHttp = {
   get: vi.fn(),

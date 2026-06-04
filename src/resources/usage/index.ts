@@ -1,4 +1,4 @@
-import type { HttpClient } from '../../http.js';
+import type { HttpClient } from '_http';
 import type { CycleInfo, TokensUsage, Usage, UsageLimit } from './types.js';
 
 interface RawUsageLimit {

@@ -19,7 +19,10 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "paths": {
-      "@/*": ["./src/*"]
+      "_resources/*": ["./src/resources/*"],
+      "_errors": ["./src/errors"],
+      "_http": ["./src/http"],
+      "_types": ["./src/types"]
     }
   },
   "include": ["src/**/*", "tests/**/*"],

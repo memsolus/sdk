@@ -1,4 +1,4 @@
-import type { EntityType } from '../../types.js';
+import type { EntityType } from '_types';
 
 export interface Entity {
   readonly id: string;

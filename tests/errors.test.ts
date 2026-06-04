@@ -13,7 +13,7 @@ import {
   TimeoutError,
   UnauthorizedError,
   ValidationError,
-} from '../src/errors.js';
+} from '_errors';
 
 describe('MemsolusError', () => {
   it('herda de Error', () => {

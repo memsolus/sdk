@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { GraphResource } from '../../src/resources/graph/index.js';
-import { EntityType } from '../../src/types.js';
-import type { HttpClient } from '../../src/http.js';
+import { GraphResource } from '_resources/graph/index';
+import { EntityType } from '_types';
+import type { HttpClient } from '_http';
 import type {
   Entity,
   GraphQueryResult,
   TraversalResult,
-} from '../../src/resources/graph/types.js';
+} from '_resources/graph/types';
 
 const mockHttp = {
   get: vi.fn(),
