@@ -103,7 +103,7 @@ mirror-github:
     - apk add --no-cache git openssh-client
     - |
       mkdir -p ~/.ssh
-      echo "${GITHUB_SSH_KEY}" > ~/.ssh/id_ed25519
+      cp "${GITHUB_SSH_KEY}" ~/.ssh/id_ed25519
       chmod 600 ~/.ssh/id_ed25519
       ssh-keyscan github.com >> ~/.ssh/known_hosts
 
@@ -115,24 +115,88 @@ mirror-github:
 
       echo "Mirrored to github.com/memsolus/sdk-typescript"
 
-github-release:
+release-gitlab:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:latest
+  needs: [mirror-github]
+  before_script:
+    - apk add --no-cache git curl jq
+  script:
+    - |
+      TAG="${CI_COMMIT_TAG}"
+      VERSION="${TAG#v}"
+
+      git fetch --tags --force
+
+      PREVIOUS_TAG=""
+      if [ -n "${CI_API_V4_URL:-}" ] && [ -n "${CI_PROJECT_ID:-}" ]; then
+        PREVIOUS_TAG=$(curl -sSf \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases?per_page=1" \
+          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" | \
+          jq -r '.[0].tag_name // empty' 2>/dev/null || echo "")
+      fi
+
+      CHANGELOG_FILE="/tmp/changelog.md"
+
+      if [ -n "${PREVIOUS_TAG}" ]; then
+        echo "Generating changelog: ${PREVIOUS_TAG}..${TAG}"
+        git log --pretty=format:"- %s (%h)" "${PREVIOUS_TAG}..${TAG}" > "${CHANGELOG_FILE}"
+      else
+        echo "No previous release, generating full changelog"
+        git log --pretty=format:"- %s (%h)" > "${CHANGELOG_FILE}"
+      fi
+
+      if [ ! -s "${CHANGELOG_FILE}" ]; then
+        echo "Release ${TAG}" > "${CHANGELOG_FILE}"
+      fi
+
+      DESCRIPTION="## @memsolus/sdk@${VERSION}
+
+      ### Install
+      \`\`\`bash
+      npm install @memsolus/sdk@${VERSION}
+      \`\`\`
+
+      ### Changes
+      $(cat ${CHANGELOG_FILE})
+
+      ### Links
+      - [npm](https://www.npmjs.com/package/@memsolus/sdk/v/${VERSION})
+      - [GitHub](https://github.com/memsolus/sdk-typescript/releases/tag/${TAG})"
+
+      echo "${DESCRIPTION}" > /tmp/release-description.md
+
+      release-cli create \
+        --name "${TAG}" \
+        --tag-name "${TAG}" \
+        --description "$(cat /tmp/release-description.md)"
+
+      echo "GitLab Release ${TAG} created"
+
+release-github:
   stage: release
   image: alpine:3.20
   needs: [mirror-github]
   script:
     - apk add --no-cache curl jq git
     - |
-      VERSION=${CI_COMMIT_TAG#v}
-      TAG=${CI_COMMIT_TAG}
+      TAG="${CI_COMMIT_TAG}"
+      VERSION="${TAG#v}"
 
-      echo "Creating GitHub Release ${TAG} for @memsolus/sdk..."
+      git fetch --tags --force
 
-      PREV_TAG=$(git describe --tags --abbrev=0 ${TAG}^ 2>/dev/null || echo "")
+      PREVIOUS_TAG=""
+      if [ -n "${CI_API_V4_URL:-}" ] && [ -n "${CI_PROJECT_ID:-}" ]; then
+        PREVIOUS_TAG=$(curl -sSf \
+          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases?per_page=1" \
+          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" | \
+          jq -r '.[0].tag_name // empty' 2>/dev/null || echo "")
+      fi
 
-      if [ -n "${PREV_TAG}" ]; then
-        CHANGELOG=$(git log --pretty=format:"- %s (%h)" ${PREV_TAG}..${TAG} | head -50)
+      if [ -n "${PREVIOUS_TAG}" ]; then
+        CHANGELOG=$(git log --pretty=format:"- %s (%h)" "${PREVIOUS_TAG}..${TAG}" | head -50)
       else
-        CHANGELOG=$(git log --pretty=format:"- %s (%h)" ${TAG} | head -50)
+        CHANGELOG=$(git log --pretty=format:"- %s (%h)" | head -50)
       fi
 
       BODY="## @memsolus/sdk@${VERSION}
@@ -151,7 +215,7 @@ github-release:
 
       BODY_JSON=$(echo "${BODY}" | jq -Rs .)
 
-      curl -s -X POST \
+      curl -sf -X POST \
         -H "Authorization: token ${GITHUB_TOKEN}" \
         -H "Accept: application/vnd.github.v3+json" \
         "https://api.github.com/repos/memsolus/sdk-typescript/releases" \
@@ -163,4 +227,4 @@ github-release:
           \"prerelease\": false
         }"
 
-      echo "GitHub Release ${TAG} created for sdk-typescript"
+      echo "GitHub Release ${TAG} created"
