@@ -80,17 +80,7 @@ publish-npm:
   image: node:22-alpine
   needs: [build]
   script:
-    - |
-      VERSION=${CI_COMMIT_TAG#v}
-      echo "Publishing @memsolus/sdk@${VERSION} to npm..."
-
-      echo "//registry.npmjs.org/:_authToken=${NPM_TOKEN}" > ~/.npmrc
-
-      sed -i "s/\"version\":.*/\"version\": \"${VERSION}\",/" package.json
-
-      npm publish --access public
-
-      echo "Published @memsolus/sdk@${VERSION}"
+    - chmod +x scripts/publish.sh && ./scripts/publish.sh
   rules:
     - if: $CI_COMMIT_TAG =~ /^v\d+\.\d+\.\d+/
       when: manual
@@ -100,32 +90,10 @@ mirror-github:
   stage: mirror
   image: alpine:3.20
   needs: [publish-npm]
-  script:
+  before_script:
     - apk add --no-cache git openssh-client
-    - |
-      mkdir -p ~/.ssh
-      cp "${GITHUB_SSH_KEY}" ~/.ssh/id_ed25519
-      chmod 600 ~/.ssh/id_ed25519
-      ssh-keyscan github.com >> ~/.ssh/known_hosts
-
-      git config user.email "ci@memsolus.com"
-      git config user.name "Memsolus CI"
-
-      # Remover arquivos que nao devem ir para o GitHub
-      git rm --cached .gitlab-ci.yml 2>/dev/null || true
-      git rm --cached bunfig.toml 2>/dev/null || true
-      git commit -m "chore: prepare for GitHub mirror" --allow-empty
-
-      git remote add github git@github.com:memsolus/sdk-typescript.git || \
-        git remote set-url github git@github.com:memsolus/sdk-typescript.git
-
-      git push github HEAD:main --force
-
-      # Criar tag limpa no GitHub
-      git tag -f "${CI_COMMIT_TAG}"
-      git push github "${CI_COMMIT_TAG}" --force
-
-      echo "Mirrored to github.com/memsolus/sdk-typescript (without .gitlab-ci.yml)"
+  script:
+    - chmod +x scripts/mirror.sh && ./scripts/mirror.sh
 
 release-gitlab:
   stage: release
@@ -134,109 +102,13 @@ release-gitlab:
   before_script:
     - apk add --no-cache git curl jq
   script:
-    - |
-      TAG="${CI_COMMIT_TAG}"
-      VERSION="${TAG#v}"
-
-      git fetch --tags --force
-
-      PREVIOUS_TAG=""
-      if [ -n "${CI_API_V4_URL:-}" ] && [ -n "${CI_PROJECT_ID:-}" ]; then
-        PREVIOUS_TAG=$(curl -sSf \
-          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases?per_page=1" \
-          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" | \
-          jq -r '.[0].tag_name // empty' 2>/dev/null || echo "")
-      fi
-
-      CHANGELOG_FILE="/tmp/changelog.md"
-
-      if [ -n "${PREVIOUS_TAG}" ]; then
-        echo "Generating changelog: ${PREVIOUS_TAG}..${TAG}"
-        git log --pretty=format:"- %s (%h)" "${PREVIOUS_TAG}..${TAG}" > "${CHANGELOG_FILE}"
-      else
-        echo "No previous release, generating full changelog"
-        git log --pretty=format:"- %s (%h)" > "${CHANGELOG_FILE}"
-      fi
-
-      if [ ! -s "${CHANGELOG_FILE}" ]; then
-        echo "Release ${TAG}" > "${CHANGELOG_FILE}"
-      fi
-
-      DESCRIPTION="## @memsolus/sdk@${VERSION}
-
-      ### Install
-      \`\`\`bash
-      npm install @memsolus/sdk@${VERSION}
-      \`\`\`
-
-      ### Changes
-      $(cat ${CHANGELOG_FILE})
-
-      ### Links
-      - [npm](https://www.npmjs.com/package/@memsolus/sdk/v/${VERSION})
-      - [GitHub](https://github.com/memsolus/sdk-typescript/releases/tag/${TAG})"
-
-      echo "${DESCRIPTION}" > /tmp/release-description.md
-
-      release-cli create \
-        --name "${TAG}" \
-        --tag-name "${TAG}" \
-        --description "$(cat /tmp/release-description.md)"
-
-      echo "GitLab Release ${TAG} created"
+    - chmod +x scripts/release.sh && ./scripts/release.sh
 
 release-github:
   stage: release
   image: alpine:3.20
   needs: [mirror-github]
-  script:
+  before_script:
     - apk add --no-cache curl jq git
-    - |
-      TAG="${CI_COMMIT_TAG}"
-      VERSION="${TAG#v}"
-
-      git fetch --tags --force
-
-      PREVIOUS_TAG=""
-      if [ -n "${CI_API_V4_URL:-}" ] && [ -n "${CI_PROJECT_ID:-}" ]; then
-        PREVIOUS_TAG=$(curl -sSf \
-          "${CI_API_V4_URL}/projects/${CI_PROJECT_ID}/releases?per_page=1" \
-          --header "JOB-TOKEN: ${CI_JOB_TOKEN}" | \
-          jq -r '.[0].tag_name // empty' 2>/dev/null || echo "")
-      fi
-
-      if [ -n "${PREVIOUS_TAG}" ]; then
-        CHANGELOG=$(git log --pretty=format:"- %s (%h)" "${PREVIOUS_TAG}..${TAG}" | head -50)
-      else
-        CHANGELOG=$(git log --pretty=format:"- %s (%h)" | head -50)
-      fi
-
-      BODY="## @memsolus/sdk@${VERSION}
-
-      ### Install
-      \`\`\`bash
-      npm install @memsolus/sdk@${VERSION}
-      \`\`\`
-
-      ### Changes
-      ${CHANGELOG}
-
-      ### Links
-      - [npm](https://www.npmjs.com/package/@memsolus/sdk/v/${VERSION})
-      - [Documentation](https://docs.memsolus.com/integrations/sdk)"
-
-      BODY_JSON=$(echo "${BODY}" | jq -Rs .)
-
-      curl -sf -X POST \
-        -H "Authorization: token ${GITHUB_TOKEN}" \
-        -H "Accept: application/vnd.github.v3+json" \
-        "https://api.github.com/repos/memsolus/sdk-typescript/releases" \
-        -d "{
-          \"tag_name\": \"${TAG}\",
-          \"name\": \"v${VERSION}\",
-          \"body\": ${BODY_JSON},
-          \"draft\": false,
-          \"prerelease\": false
-        }"
-
-      echo "GitHub Release ${TAG} created"
+  script:
+    - chmod +x scripts/github-release.sh && ./scripts/github-release.sh
